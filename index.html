@@ -44,17 +44,24 @@
         <span>처치 <b id="stat-kills">0</b></span>
         <span>동행 <b id="stat-companions">0명</b></span>
       </div>
+      <div class="hud-key-hint">[B] 목표 · [M] 미니맵 · [Tab] 아이템</div>
     </div>
 
-    <!-- Top-Right HUD: Minimal Objective -->
+    <!-- Top-Right HUD: Toggleable Minimap (M) & Objective (B) -->
     <div id="hud-top-right" class="hidden">
-      <div class="hud-panel objective-panel">
+      <div id="minimap-panel" class="hud-panel minimap-panel hidden">
         <div class="obj-header">
-          <span class="obj-title">현재 목표</span>
-          <span id="zombie-counter">적: 0</span>
+          <span class="obj-title">미니맵 [M]</span>
+          <span id="minimap-zombie-counter" class="zombie-counter">적: 0</span>
+        </div>
+        <canvas id="minimap-canvas" width="180" height="124"></canvas>
+      </div>
+      <div id="objective-panel" class="hud-panel objective-panel hidden">
+        <div class="obj-header">
+          <span class="obj-title">현재 목표 [B]</span>
+          <span id="zombie-counter" class="zombie-counter">적: 0</span>
         </div>
         <div id="objective-text">1층의 좀비들을 피해 2층 계단을 찾으세요.</div>
-        <div class="obj-hint">[Tab] 아이템 창 · [Q] 회복 · [E] 상호작용</div>
       </div>
     </div>
 
@@ -63,7 +70,7 @@
       <div class="boss-name">🧪 광기의 과학자 — DR. K (5층 최종 저지선)</div>
       <div class="bar-track boss-track">
         <div id="boss-hp-fill" class="bar-fill boss-fill"></div>
-        <span id="boss-hp-text" class="bar-text">320 / 320</span>
+        <span id="boss-hp-text" class="bar-text">3340 / 3340</span>
       </div>
     </div>
 
@@ -107,7 +114,7 @@
           </div>
         </div>
         <div class="inv-section controls-inline">
-          <span><b>WASD</b> 이동 · <b>클릭/Space</b> 공격 · <b>Shift</b> 대시 · <b>1~4</b> 무기 · <b>Q</b> 음식 · <b>E</b> 대화/상자/계단/헬기 · <b>Tab</b> 아이템 창</span>
+          <span><b>WASD</b> 이동 · <b>클릭/Space</b> 공격 · <b>Shift</b> 대시 · <b>1~4</b> 무기 · <b>Q</b> 음식 · <b>E</b> 상호작용 · <b>B</b> 현재 목표 · <b>M</b> 미니맵 · <b>Tab</b> 아이템 창</span>
         </div>
         <div class="inv-section story-log-section">
           <h3>빌딩 층별 정보 &amp; 기록</h3>
@@ -135,7 +142,7 @@
           <button id="btn-skip-intro-start" class="pixel-btn">바로 1층에서 시작</button>
         </div>
         <div class="title-controls-hint">
-          이동: WASD/방향키 · 공격: 클릭/Space · 대시: Shift · 상호작용: E · 음식: Q · 아이템 창: Tab
+          이동: WASD · 공격: 클릭/Space · 대시: Shift · 상호작용: E · 음식: Q · 목표: B · 미니맵: M · 아이템: Tab
         </div>
       </div>
     </div>

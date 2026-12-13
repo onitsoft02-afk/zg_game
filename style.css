@@ -166,7 +166,14 @@ canvas {
   color: #ffffff;
 }
 
-/* Top-Right Objective & Controls */
+.hud-key-hint {
+  margin-top: 4px;
+  font-size: 10px;
+  color: #8ea5cc;
+  text-align: center;
+}
+
+/* Top-Right Toggleable Minimap (M) & Objective (B) */
 #hud-top-right {
   position: absolute;
   top: 10px;
@@ -176,6 +183,18 @@ canvas {
   flex-direction: column;
   gap: 6px;
   z-index: 10;
+}
+
+.minimap-panel {
+  padding: 6px 8px;
+}
+
+#minimap-canvas {
+  display: block;
+  width: 188px;
+  height: 128px;
+  background: #0c0f17;
+  border: 2px solid #2b354b;
 }
 
 .objective-panel {
@@ -189,7 +208,7 @@ canvas {
   margin-bottom: 4px;
 }
 
-#zombie-counter {
+.zombie-counter {
   font-size: 11px;
   color: #ff7a7a;
   font-weight: bold;

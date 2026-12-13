@@ -695,7 +695,7 @@ window.FLOORS = [
     boss: {
       x: 27, y: 10,
       name: '광기의 과학자 DR. K',
-      hp: 340
+      hp: 3340
     },
     enemies: [
       // Massive zombie buildup + obstacle course (24 enemies + Scientist boss!)

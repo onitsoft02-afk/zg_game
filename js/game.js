@@ -14,6 +14,11 @@
 
   const hudTopLeft = document.getElementById('hud-top-left');
   const hudTopRight = document.getElementById('hud-top-right');
+  const minimapPanel = document.getElementById('minimap-panel');
+  const objectivePanel = document.getElementById('objective-panel');
+  const miniCanvas = document.getElementById('minimap-canvas');
+  const miniCtx = miniCanvas.getContext('2d');
+  miniCtx.imageSmoothingEnabled = false;
   const bossHud = document.getElementById('boss-hud');
   const interactPrompt = document.getElementById('interact-prompt');
   const interactText = document.getElementById('interact-text');
@@ -47,13 +52,13 @@
   };
 
   const ENEMY_DEFS = {
-    zombie:   { name: '좀비',      sprite: 'zombie',   sheet: 'zombie',          scale: 1.48, hp: 46,  speed: 74,  dmg: 11, xp: 18, aggro: 225, size: 34, color: '#8ac96b' },
-    shambler: { name: '비틀 좀비', sprite: 'zombie',   sheet: 'zombie_shambler', scale: 1.36, hp: 48,  speed: 78,  dmg: 12, xp: 20, aggro: 230, size: 34, color: '#999473' },
-    crawler:  { name: '크롤러',    sprite: 'zombie',   sheet: 'zombie_crawler',  scale: 1.18, hp: 36,  speed: 68,  dmg: 10, xp: 18, aggro: 220, size: 32, color: '#7ea872' },
-    charger:  { name: '돌진 좀비', sprite: 'infected', sheet: 'zombie_charger',  scale: 1.44, hp: 64,  speed: 124, dmg: 15, xp: 30, aggro: 270, size: 34, color: '#73b868' },
-    infected: { name: '감염자',    sprite: 'infected', sheet: 'zombie',          scale: 1.48, hp: 54,  speed: 116, dmg: 14, xp: 26, aggro: 265, size: 34, color: '#5eff63', filter: 'hue-rotate(28deg) saturate(1.9) brightness(1.14)' },
-    zsoldier: { name: '군인 좀비', sprite: 'zsoldier', sheet: 'zombie',          scale: 1.52, hp: 92,  speed: 88,  dmg: 18, xp: 38, aggro: 260, size: 36, color: '#6b9459', filter: 'saturate(0.75) brightness(0.84) contrast(1.18)' },
-    brute:    { name: '거대 브루트', sprite: 'brute',  sheet: 'zombie_brute',    scale: 1.55, hp: 185, speed: 66,  dmg: 25, xp: 68, aggro: 290, size: 46, color: '#82bf7a' }
+    zombie:   { name: '좀비',      sprite: 'zombie',   sheet: 'zombie',          scale: 1.48, hp: 100, speed: 74,  dmg: 11, xp: 22, aggro: 225, size: 34, color: '#8ac96b' },
+    shambler: { name: '비틀 좀비', sprite: 'zombie',   sheet: 'zombie_shambler', scale: 1.36, hp: 110, speed: 78,  dmg: 12, xp: 24, aggro: 230, size: 34, color: '#999473' },
+    crawler:  { name: '크롤러',    sprite: 'zombie',   sheet: 'zombie_crawler',  scale: 1.18, hp: 80,  speed: 68,  dmg: 10, xp: 20, aggro: 220, size: 32, color: '#7ea872' },
+    charger:  { name: '돌진 좀비', sprite: 'infected', sheet: 'zombie_charger',  scale: 1.44, hp: 150, speed: 124, dmg: 15, xp: 34, aggro: 270, size: 34, color: '#73b868' },
+    infected: { name: '감염자',    sprite: 'infected', sheet: 'zombie',          scale: 1.48, hp: 125, speed: 116, dmg: 14, xp: 30, aggro: 265, size: 34, color: '#5eff63', filter: 'hue-rotate(28deg) saturate(1.9) brightness(1.14)' },
+    zsoldier: { name: '군인 좀비', sprite: 'zsoldier', sheet: 'zombie',          scale: 1.52, hp: 210, speed: 88,  dmg: 18, xp: 45, aggro: 260, size: 36, color: '#6b9459', filter: 'saturate(0.75) brightness(0.84) contrast(1.18)' },
+    brute:    { name: '거대 브루트', sprite: 'brute',  sheet: 'zombie_brute',    scale: 1.55, hp: 420, speed: 66,  dmg: 25, xp: 85, aggro: 290, size: 46, color: '#82bf7a' }
   };
 
   const SOLID_TILES = new Set(['#', 'T', 'K', 'B', 'D', 'R', '_']);
@@ -123,6 +128,8 @@
   let activeInteractTarget = null;
   let transitionTimer = 0;
   let storyLog = [];
+  let showMinimap = false;
+  let showObjective = false;
 
   // ---------- UTILITY HELPERS ----------
 
@@ -767,11 +774,11 @@
           life: 4.5,
           maxLife: 4.5
         });
-        // Random item drops (more ammo on 4F/5F for 300-zombie horde!)
+        // Random item drops (generous ammo on 4F/5F for tougher zombies & 3340 HP boss!)
         const roll = Math.random();
-        if (floorIdx >= 3 && roll < 0.34) {
-          worldItems.push({ id: Math.random(), x: target.x, y: target.y, type: 'ammo', amount: 8, bob: 0 });
-        } else if (roll < 0.11) {
+        if (floorIdx >= 3 && roll < 0.45) {
+          worldItems.push({ id: Math.random(), x: target.x, y: target.y, type: 'ammo', amount: 12, bob: 0 });
+        } else if (roll < 0.13) {
           worldItems.push({ id: Math.random(), x: target.x, y: target.y, type: 'can', amount: 1, bob: 0 });
         } else if (roll < 0.17 && floorIdx === 4) {
           worldItems.push({ id: Math.random(), x: target.x, y: target.y, type: 'debris', amount: 2, bob: 0 });
@@ -2166,6 +2173,73 @@
       ctx.fillStyle = `rgba(255, 30, 50, ${player.hurtFlash * 1.1})`;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
     }
+
+    // Render Minimap only when toggled ON with [M]
+    if (showMinimap) renderMinimap();
+  }
+
+  function renderMinimap() {
+    const mw = miniCanvas.width;
+    const mh = miniCanvas.height;
+    miniCtx.fillStyle = '#0a0d14';
+    miniCtx.fillRect(0, 0, mw, mh);
+
+    const sx = mw / mapW;
+    const sy = mh / mapH;
+
+    for (let ty = 0; ty < mapH; ty++) {
+      for (let tx = 0; tx < mapW; tx++) {
+        const ch = mapRows[ty][tx];
+        if (ch === '#') miniCtx.fillStyle = '#475673';
+        else if (ch === '_') miniCtx.fillStyle = '#080c17';
+        else if (ch === 'D' || ch === 'R') miniCtx.fillStyle = '#9e7054';
+        else if (ch === 'T' || ch === 'K' || ch === 'B') miniCtx.fillStyle = '#334057';
+        else if (ch === 'S') miniCtx.fillStyle = Math.floor(gameTime * 4) % 2 === 0 ? '#ffe866' : '#ffaa00';
+        else if (ch === 'H') miniCtx.fillStyle = '#485b78';
+        else miniCtx.fillStyle = '#182030';
+        miniCtx.fillRect(tx * sx, ty * sy, Math.ceil(sx), Math.ceil(sy));
+      }
+    }
+
+    // Items
+    miniCtx.fillStyle = '#ffd859';
+    for (const it of worldItems) {
+      miniCtx.fillRect((it.x / T) * sx - 1, (it.y / T) * sy - 1, 2.5, 2.5);
+    }
+
+    // NPCs (Soldiers = green, Unrecruited Civilians = sky blue)
+    for (const n of npcs) {
+      miniCtx.fillStyle = n.ally ? '#5eff89' : '#63caff';
+      miniCtx.fillRect((n.x / T) * sx - 1.5, (n.y / T) * sy - 1.5, 3.5, 3.5);
+    }
+
+    // Accompanying Civilians (cyan)
+    miniCtx.fillStyle = '#7df2ff';
+    for (const c of player.companions) {
+      miniCtx.fillRect((c.x / T) * sx - 1.5, (c.y / T) * sy - 1.5, 3.5, 3.5);
+    }
+
+    // Enemies
+    miniCtx.fillStyle = '#ff4f5e';
+    for (const e of enemies) {
+      miniCtx.fillRect((e.x / T) * sx - 1, (e.y / T) * sy - 1, 2.5, 2.5);
+    }
+
+    // Boss
+    if (boss && boss.hp > 0) {
+      miniCtx.fillStyle = '#b6ff4f';
+      miniCtx.fillRect((boss.x / T) * sx - 2.5, (boss.y / T) * sy - 2.5, 5, 5);
+    }
+
+    // Rooftop Helicopter
+    if (floorData.isRooftop && floorData.helicopter) {
+      miniCtx.fillStyle = '#6bff99';
+      miniCtx.fillRect(floorData.helicopter.x * sx - 3, floorData.helicopter.y * sy - 3, 6, 6);
+    }
+
+    // Player
+    miniCtx.fillStyle = '#ffffff';
+    miniCtx.fillRect((player.x / T) * sx - 2, (player.y / T) * sy - 2, 4, 4);
   }
 
   // ---------- HUD & HOTBAR SYNC ----------
@@ -2188,7 +2262,9 @@
     document.getElementById('stat-companions').textContent = `${player.companions.length}명`;
 
     const totalEnemies = enemies.length + (boss && boss.hp > 0 ? 1 : 0);
-    document.getElementById('zombie-counter').textContent = floorData.isRooftop ? '안전 (옥상)' : `적: ${totalEnemies}`;
+    const enemyTxt = floorData.isRooftop ? '안전 (옥상)' : `적: ${totalEnemies}`;
+    document.getElementById('zombie-counter').textContent = enemyTxt;
+    document.getElementById('minimap-zombie-counter').textContent = enemyTxt;
 
     if (boss && boss.active && boss.hp > 0) {
       bossHud.classList.remove('hidden');
@@ -2570,6 +2646,20 @@
     if (e.code === 'Digit4') equipWeapon('debris');
     if (e.code === 'KeyQ' || e.code === 'KeyH') consumeFood();
     if (e.code === 'KeyE') triggerInteraction();
+
+    if (e.code === 'KeyB') {
+      showObjective = !showObjective;
+      objectivePanel.classList.toggle('hidden', !showObjective);
+      SFX.talk();
+      return;
+    }
+
+    if (e.code === 'KeyM') {
+      showMinimap = !showMinimap;
+      minimapPanel.classList.toggle('hidden', !showMinimap);
+      SFX.talk();
+      return;
+    }
 
     if (e.code === 'Tab') {
       state = 'INVENTORY';
