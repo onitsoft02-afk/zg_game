@@ -697,13 +697,13 @@
     }
 
     // Melee: Knife or Spear
+    const isSpear = wId === 'spear';
     player.attackCd = wDef.cd;
     player.attackAnim = isSpear ? 0.28 : 0.22;
     player.attackAnimKind = 'melee';
     player.sp = Math.max(0, player.sp - wDef.sp);
     const ang = player.aimAngle;
     const dmg = wDef.dmg + player.baseAtk;
-    const isSpear = wId === 'spear';
 
     slashEffects.push({
       x: player.x,
@@ -1870,11 +1870,15 @@
       ctx.globalAlpha = 1;
     }
 
-    // 6. Depth-Sorted Entities (NPCs, Companions, Enemies, Boss, Player)
+    // 6. Depth-Sorted Entities (NPCs, Companions, Enemies, Boss, Player) — cull offscreen enemies for 60fps
     const renderList = [];
     npcs.forEach(n => renderList.push({ y: n.y, kind: 'npc', obj: n }));
     player.companions.forEach(c => renderList.push({ y: c.y, kind: 'companion', obj: c }));
-    enemies.forEach(e => renderList.push({ y: e.y, kind: 'enemy', obj: e }));
+    enemies.forEach(e => {
+      if (e.x >= camX - 96 && e.x <= camX + CANVAS_W + 96 && e.y >= camY - 96 && e.y <= camY + CANVAS_H + 96) {
+        renderList.push({ y: e.y, kind: 'enemy', obj: e });
+      }
+    });
     if (boss && boss.hp > 0) renderList.push({ y: boss.y, kind: 'boss', obj: boss });
     renderList.push({ y: player.y, kind: 'player', obj: player });
     renderList.sort((a, b) => a.y - b.y);
@@ -2614,6 +2618,11 @@
     if (e.button === 0) mouse.down = false;
   });
 
+  window.addEventListener('blur', () => {
+    keys = {};
+    mouse.down = false;
+  });
+
   dialogueBox.addEventListener('click', () => {
     if (state === 'DIALOGUE') advanceDialogue();
   });
@@ -2689,11 +2698,11 @@
 
   let lastTs = performance.now();
   function loop(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     update(dt);
     render();
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 })();
