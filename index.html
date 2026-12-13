@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIO TOWER: 5층 탈출 RPG</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Main Game Canvas -->
+    <canvas id="game-canvas" width="960" height="600"></canvas>
+
+    <!-- Top-Left HUD: Player RPG Status -->
+    <div id="hud-top-left" class="hud-panel hidden">
+      <div class="status-header">
+        <span id="player-level" class="badge level-badge">LV.1</span>
+        <span id="floor-label" class="floor-name">1층 - 식당 &amp; 상점가</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">HP</span>
+        <div class="bar-track">
+          <div id="hp-bar-fill" class="bar-fill hp-fill"></div>
+          <span id="hp-text" class="bar-text">100 / 100</span>
+        </div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">SP</span>
+        <div class="bar-track">
+          <div id="sp-bar-fill" class="bar-fill sp-fill"></div>
+          <span id="sp-text" class="bar-text">100 / 100</span>
+        </div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">XP</span>
+        <div class="bar-track xp-track">
+          <div id="xp-bar-fill" class="bar-fill xp-fill"></div>
+          <span id="xp-text" class="bar-text">0 / 60</span>
+        </div>
+      </div>
+      <div class="stats-mini">
+        <span>장착 <b id="stat-weapon">칼</b></span>
+        <span>탄약 <b id="stat-ammo">0</b></span>
+        <span>처치 <b id="stat-kills">0</b></span>
+        <span>동행 <b id="stat-companions">0명</b></span>
+      </div>
+    </div>
+
+    <!-- Top-Right HUD: Minimal Objective -->
+    <div id="hud-top-right" class="hidden">
+      <div class="hud-panel objective-panel">
+        <div class="obj-header">
+          <span class="obj-title">현재 목표</span>
+          <span id="zombie-counter">적: 0</span>
+        </div>
+        <div id="objective-text">1층의 좀비들을 피해 2층 계단을 찾으세요.</div>
+        <div class="obj-hint">[Tab] 아이템 창 · [Q] 회복 · [E] 상호작용</div>
+      </div>
+    </div>
+
+    <!-- Boss HP Bar (5F Mad Scientist) -->
+    <div id="boss-hud" class="hud-panel hidden">
+      <div class="boss-name">🧪 광기의 과학자 — DR. K (5층 최종 저지선)</div>
+      <div class="bar-track boss-track">
+        <div id="boss-hp-fill" class="bar-fill boss-fill"></div>
+        <span id="boss-hp-text" class="bar-text">320 / 320</span>
+      </div>
+    </div>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" class="hidden">
+      <span class="key-cap">E</span>
+      <span id="interact-text">대화하기</span>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Dialogue Overlay -->
+    <div id="dialogue-box" class="hud-panel hidden">
+      <canvas id="dialogue-portrait" width="64" height="64"></canvas>
+      <div class="dialogue-content">
+        <div id="dialogue-speaker" class="dialogue-speaker">생존자</div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <div class="dialogue-hint">[Space / Enter / 클릭] 다음 ▶</div>
+      </div>
+    </div>
+
+    <!-- Tab Item & Inventory Modal -->
+    <div id="inventory-modal" class="modal-overlay hidden">
+      <div class="hud-panel modal-box">
+        <div class="modal-header">
+          <h2>🎒 아이템 창 &amp; 생존 기록</h2>
+          <div class="modal-header-actions">
+            <button id="btn-mute" class="pixel-btn small-btn" title="사운드 켜기/끄기">소리 ON</button>
+            <button id="btn-close-inv" class="pixel-btn small-btn">닫기 [Tab / ESC]</button>
+          </div>
+        </div>
+        <div class="inv-grid">
+          <div class="inv-section">
+            <h3>보유 무기 (클릭 또는 1~4키 장착)</h3>
+            <div id="inv-weapons" class="inv-list"></div>
+          </div>
+          <div class="inv-section">
+            <h3>식량 및 회복 아이템 (클릭 또는 Q키 섭취)</h3>
+            <div id="inv-foods" class="inv-list"></div>
+          </div>
+        </div>
+        <div class="inv-section controls-inline">
+          <span><b>WASD</b> 이동 · <b>클릭/Space</b> 공격 · <b>Shift</b> 대시 · <b>1~4</b> 무기 · <b>Q</b> 음식 · <b>E</b> 대화/상자/계단/헬기 · <b>Tab</b> 아이템 창</span>
+        </div>
+        <div class="inv-section story-log-section">
+          <h3>빌딩 층별 정보 &amp; 기록</h3>
+          <div id="inv-story-log" class="story-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-screen" class="screen-overlay">
+      <div class="title-card">
+        <div class="title-tag">2D PIXEL TOP-DOWN SURVIVAL RPG</div>
+        <h1 class="game-title">BIO TOWER</h1>
+        <p class="game-subtitle">5층 약물 테러 빌딩 탈출기</p>
+        <div class="title-preview-icons">
+          <canvas id="title-sprite-strip" width="384" height="64"></canvas>
+        </div>
+        <p class="title-desc">
+          광기의 과학자가 5층 빌딩에 살포한 미지의 약물.<br />
+          좀비가 들끓는 1층부터 무너지는 5층을 뚫고<br />
+          옥상의 구조 헬기를 타고 탈출하라!
+        </p>
+        <div class="title-buttons">
+          <button id="btn-start-game" class="pixel-btn primary-btn">▶ 게임 시작 (스토리 인트로)</button>
+          <button id="btn-skip-intro-start" class="pixel-btn">바로 1층에서 시작</button>
+        </div>
+        <div class="title-controls-hint">
+          이동: WASD/방향키 · 공격: 클릭/Space · 대시: Shift · 상호작용: E · 음식: Q · 아이템 창: Tab
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Intro Overlay -->
+    <div id="intro-screen" class="screen-overlay hidden">
+      <div class="cutscene-box">
+        <canvas id="intro-canvas" width="640" height="300"></canvas>
+        <div class="cutscene-text-box">
+          <div id="intro-chapter" class="cutscene-tag">PROLOGUE</div>
+          <p id="intro-text" class="cutscene-text"></p>
+          <div class="cutscene-actions">
+            <button id="btn-intro-next" class="pixel-btn primary-btn">다음 ▶</button>
+            <button id="btn-intro-skip" class="pixel-btn small-btn">건너뛰기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floor Transition Overlay -->
+    <div id="floor-transition" class="screen-overlay hidden">
+      <div class="transition-card">
+        <div id="trans-floor-num" class="trans-num">2F</div>
+        <h2 id="trans-floor-title">2층 — 감염자 식당 &amp; 객실</h2>
+        <p id="trans-floor-desc"></p>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-screen" class="screen-overlay hidden">
+      <div class="title-card gameover-card">
+        <div class="title-tag danger-tag">MISSION FAILED</div>
+        <h2 class="gameover-title">감염되었습니다...</h2>
+        <p id="gameover-summary" class="title-desc"></p>
+        <div class="title-buttons">
+          <button id="btn-retry-floor" class="pixel-btn primary-btn">↺ 현재 층에서 다시 도전</button>
+          <button id="btn-restart-all" class="pixel-btn">처음(1층)부터 다시 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Helicopter Escape Ending Overlay -->
+    <div id="ending-screen" class="screen-overlay hidden">
+      <div class="cutscene-box ending-box">
+        <canvas id="ending-canvas" width="640" height="300"></canvas>
+        <div class="cutscene-text-box">
+          <div class="cutscene-tag victory-tag">ESCAPE COMPLETE!</div>
+          <h2 class="ending-title">🚁 헬기를 타고 빌딩 탈출 성공!</h2>
+          <p id="ending-text" class="cutscene-text"></p>
+          <div id="ending-stats" class="ending-stats"></div>
+          <div class="cutscene-actions">
+            <button id="btn-play-again" class="pixel-btn primary-btn">↺ 다시 플레이하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/floors.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
