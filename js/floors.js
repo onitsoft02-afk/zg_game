@@ -63,6 +63,7 @@ window.FLOORS = [
     ],
     items: [
       { x: 4, y: 18, type: 'knife' },
+      { x: 11, y: 18, type: 'bat' },
       { x: 6, y: 15, type: 'water' },
       { x: 11, y: 8, type: 'can' },
       { x: 2, y: 5, type: 'lunchbox' },
@@ -88,7 +89,7 @@ window.FLOORS = [
         ]
       }
     ],
-    targetZombieCount: 90,
+    targetZombieCount: 34,
     zombieMix: { zombie: 0.30, shambler: 0.30, crawler: 0.22, charger: 0.10, infected: 0.08 },
     npcs: [
       {
@@ -100,8 +101,8 @@ window.FLOORS = [
         gift: 'can',
         lines: [
           '으악! 살아있는 사람이군요! 방금 어떤 미친 과학자가 환기구에 초록 약물을 터뜨렸어요!',
-          '1층 식당이랑 상점에 좀비가 90마리 가까이 몰려 있어요! 물리기라도 하면 저희도 감염돼버려요!',
-          '바닥의 [칼]과 제 [통조림]을 챙기세요. 저도 몽둥이 들고 같이 싸우며 따라갈게요!'
+          '1층 식당이랑 상점에 좀비가 가장 많이 몰려 있어요! 물리기라도 하면 저희도 감염돼버려요!',
+          '바닥의 [칼]이랑 앞쪽에 떨어진 [야구 빠따]를 챙기세요! 야구 빠따는 좀비를 강하게 밀어내고 기절시켜요. 저도 같이 따라갈게요!'
         ],
         afterLines: [
           '물리지 않게 꼭 지켜주세요! 저도 좀비한테 계속 맞으면 감염돼요!'
@@ -198,6 +199,7 @@ window.FLOORS = [
     ],
     items: [
       { x: 26, y: 18, type: 'spear' },
+      { x: 21, y: 16, type: 'bat' },
       { x: 18, y: 19, type: 'lunchbox' },
       { x: 10, y: 19, type: 'can' },
       { x: 3, y: 19, type: 'medkit' },
@@ -223,7 +225,7 @@ window.FLOORS = [
         ]
       }
     ],
-    targetZombieCount: 65,
+    targetZombieCount: 24,
     zombieMix: { infected: 0.32, crawler: 0.24, charger: 0.24, shambler: 0.14, brute: 0.06 },
     npcs: [
       {
@@ -361,7 +363,7 @@ window.FLOORS = [
         ]
       }
     ],
-    targetZombieCount: 10,
+    targetZombieCount: 6,
     zombieMix: { shambler: 0.40, crawler: 0.30, zombie: 0.30 },
     npcs: [
       {
@@ -372,7 +374,7 @@ window.FLOORS = [
         followable: true,
         gift: 'lunchbox',
         lines: [
-          '무사히 올라오셨군요! 다행히 3층은 좀비가 10마리 정도뿐이라 식량을 모으며 버티고 있었어요.',
+          '무사히 올라오셨군요! 다행히 3층은 좀비가 몇 마리뿐이라 식량을 모으며 버티고 있었어요.',
           '방마다 식량이랑 구급상자가 많으니 남김없이 챙겨 가세요!',
           '4층에 군인분들이 계시고 옥상에 헬기가 온다면서요? 저도 같이 동행해서 끝까지 도와드릴게요!'
         ],
@@ -463,21 +465,23 @@ window.FLOORS = [
       '################################'
     ],
     items: [
-      // GUN unlocked right here on Floor 4!
-      { x: 6, y: 19, type: 'gun' },
-      { x: 8, y: 19, type: 'ammo', amount: 18 },
-      { x: 4, y: 16, type: 'ammo', amount: 12 },
+      // GUNS unlocked from Floor 4: Pistol, Shotgun, and Assault Rifle!
+      { x: 6, y: 19, type: 'pistol' },
+      { x: 8, y: 19, type: 'ammo', amount: 24 },
+      { x: 4, y: 16, type: 'ammo', amount: 14 },
       { x: 11, y: 16, type: 'lunchbox' },
-      { x: 18, y: 17, type: 'ammo', amount: 15 },
+      { x: 18, y: 17, type: 'ammo', amount: 16 },
       { x: 25, y: 16, type: 'medkit' },
-      { x: 5, y: 9, type: 'ammo', amount: 12 },
+      { x: 12, y: 12, type: 'shotgun' },
+      { x: 5, y: 9, type: 'ammo', amount: 16 },
       { x: 11, y: 9, type: 'can' },
-      { x: 19, y: 9, type: 'ammo', amount: 15 },
+      { x: 19, y: 9, type: 'ammo', amount: 18 },
       { x: 25, y: 9, type: 'water' },
       { x: 4, y: 2, type: 'ammo', amount: 18 },
       { x: 11, y: 3, type: 'lunchbox' },
       { x: 18, y: 3, type: 'medkit' },
-      { x: 27, y: 5, type: 'ammo', amount: 15 }
+      { x: 25, y: 5, type: 'rifle' },
+      { x: 27, y: 5, type: 'ammo', amount: 24 }
     ],
     crates: [
       { x: 29, y: 16, loot: ['ammo', 'lunchbox'] },
@@ -496,7 +500,7 @@ window.FLOORS = [
         ]
       }
     ],
-    targetZombieCount: 65,
+    targetZombieCount: 22,
     zombieMix: { zsoldier: 0.24, charger: 0.22, crawler: 0.18, shambler: 0.14, infected: 0.12, brute: 0.10 },
     npcs: [
       {
@@ -506,7 +510,7 @@ window.FLOORS = [
         ally: true,
         gift: 'ammo',
         lines: [
-          '잘 오셨습니다! 여기 바로 앞에 예비 [총]과 [탄약]을 배치해 두었습니다. [3]번 키로 장비하세요!',
+          '잘 오셨습니다! 앞에 예비 [권총]을 두었고, 중앙 복도엔 [샷건], 북쪽 선봉대 쪽엔 [돌격소총]이 있습니다! [4~6]번 키로 교체하세요!',
           '4층은 거주 방마다 좀비들이 쏟아져 나오고, 감염된 군인 좀비도 섞여 있습니다!',
           '민간인 생존자들이 좀비에게 공격받으면 감염되니, 우리 분대원들과 함께 엄호하며 5층 계단까지 돌파하십시오!'
         ],
@@ -654,17 +658,17 @@ window.FLOORS = [
       '################################'
     ],
     items: [
-      { x: 4, y: 10, type: 'ammo', amount: 20 },
+      { x: 4, y: 10, type: 'ammo', amount: 28 },
       { x: 5, y: 7, type: 'medkit' },
       { x: 5, y: 14, type: 'debris', amount: 5 },
-      { x: 10, y: 2, type: 'ammo', amount: 18 },
+      { x: 10, y: 2, type: 'shotgun' },
       { x: 10, y: 19, type: 'lunchbox' },
-      { x: 15, y: 7, type: 'ammo', amount: 18 },
+      { x: 15, y: 7, type: 'ammo', amount: 24 },
       { x: 15, y: 14, type: 'medkit' },
       { x: 19, y: 2, type: 'lunchbox' },
-      { x: 19, y: 19, type: 'ammo', amount: 20 },
+      { x: 19, y: 19, type: 'rifle' },
       { x: 22, y: 10, type: 'medkit' },
-      { x: 24, y: 15, type: 'ammo', amount: 18 },
+      { x: 24, y: 15, type: 'ammo', amount: 28 },
       { x: 24, y: 6, type: 'debris', amount: 4 }
     ],
     crates: [
@@ -672,7 +676,7 @@ window.FLOORS = [
       { x: 14, y: 10, loot: ['ammo', 'medkit'] },
       { x: 22, y: 18, loot: ['ammo', 'lunchbox'] }
     ],
-    targetZombieCount: 70,
+    targetZombieCount: 24,
     zombieMix: { brute: 0.18, charger: 0.22, crawler: 0.18, infected: 0.16, zsoldier: 0.14, shambler: 0.12 },
     notes: [],
     npcs: [
@@ -695,7 +699,7 @@ window.FLOORS = [
     boss: {
       x: 27, y: 10,
       name: '광기의 과학자 DR. K',
-      hp: 3340
+      hp: 2200
     },
     enemies: [
       // Massive zombie buildup + obstacle course (24 enemies + Scientist boss!)
@@ -792,8 +796,8 @@ window.FLOORS = [
   }
 ];
 
-// Deterministic Horde Populator: Ensures EXACTLY 300 zombies across Floors 1~5
-// (1F: 90, 2F: 65, 3F: 10, 4F: 65, 5F: 70 = 300 total) on clean walkable tiles!
+// Deterministic Horde Populator: Smooth, lag-free 110 zombies across Floors 1~5
+// (1F: 34, 2F: 24, 3F: 6, 4F: 22, 5F: 24 = 110 total) on clean walkable tiles!
 (() => {
   const solid = new Set(['#', 'T', 'K', 'B', 'D', 'R', '_', 'S', 'H']);
   let seed = 20261205;

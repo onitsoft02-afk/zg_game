@@ -500,7 +500,87 @@ window.SPRITES = (() => {
     '................'
   ], { o: '#12151f', w: '#eef5ff', W: '#9cb2cc', r: '#d93848', b: '#8f5b31' });
 
-  // Gun (총 - tactical rifle/pistol)
+  // Baseball Bat (야구 빠따)
+  register('item_bat', [
+    '................',
+    '...........ooo..',
+    '..........oBBBo.',
+    '.........oBbbBBo',
+    '........oBbbBBo.',
+    '.......oBbbBBo..',
+    '......oBbbBBo...',
+    '.....oBbbBBo....',
+    '....oBBbBBo.....',
+    '...oBbbBBo......',
+    '..oKkkBBo.......',
+    '.oKkkKoo........',
+    '.oKkkKo.........',
+    '..oooo..........',
+    '................',
+    '................'
+  ], { o: '#141210', B: '#946234', b: '#d49b63', K: '#2a2e3b', k: '#535c73' });
+
+  // Pistol (권총)
+  register('item_pistol', [
+    '................',
+    '................',
+    '................',
+    '....oooooooooo..',
+    '...oGGGGgggggGo.',
+    '...oGgggggggggo.',
+    '...oGGGGGGoooo..',
+    '...oGGoGGoo.....',
+    '...oGGoo........',
+    '..oGGGo.........',
+    '..oGGGo.........',
+    '..oooo..........',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], { o: '#11141c', g: '#a0afc4', G: '#4a566b' });
+
+  // Shotgun (샷건)
+  register('item_shotgun', [
+    '................',
+    '................',
+    '................',
+    '.......ooooooooo',
+    '.....ooGGGGggggo',
+    '...ooBBGGGGggggo',
+    '..oBbbBGGGGoooo.',
+    '.oBbbBBooBBo....',
+    '.oBBoo...oo.....',
+    '..oo............',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], { o: '#121216', g: '#8f9eb3', G: '#3f4a5c', B: '#6e4223', b: '#ab6c3c' });
+
+  // Assault Rifle (돌격소총)
+  register('item_rifle', [
+    '................',
+    '................',
+    '.....oooo.......',
+    '....oGGGooooooo.',
+    '.oooGGGGgggggggo',
+    'oKKKGGGGgggggggo',
+    'oKKKGGGGGGooooo.',
+    '.oooGGooGGoo....',
+    '....oo..oGGo....',
+    '........oGGo....',
+    '.........oo.....',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................'
+  ], { o: '#10131a', g: '#7a889e', G: '#364052', K: '#262b36' });
+
+  // Gun (총 - fallback alias)
   register('item_gun', [
     '................',
     '................',
@@ -958,9 +1038,32 @@ window.SPRITES = (() => {
   };
 
   const sheetImages = {};
+  const tintedCache = {};
   const readyCallbacks = [];
   let scratchCanvas = null;
   let scratchCtx = null;
+
+  // Pre-bake filtered/tinted sprite sheet ONCE onto an offscreen canvas so Chrome NEVER runs slow per-frame ctx.filter!
+  function getTintedSheet(sheetName, filterStr) {
+    if (!filterStr) return sheetImages[sheetName];
+    const key = sheetName + '|' + filterStr;
+    if (tintedCache[key]) return tintedCache[key];
+    const base = sheetImages[sheetName];
+    if (!base || !base.complete || !base.naturalWidth) return base;
+    try {
+      const c = document.createElement('canvas');
+      c.width = base.naturalWidth;
+      c.height = base.naturalHeight;
+      const cctx = c.getContext('2d');
+      cctx.imageSmoothingEnabled = false;
+      cctx.filter = filterStr;
+      cctx.drawImage(base, 0, 0);
+      tintedCache[key] = c;
+      return c;
+    } catch (_) {
+      return base;
+    }
+  }
 
   function loadExternalSheets() {
     if (typeof Image === 'undefined') return;
@@ -985,8 +1088,9 @@ window.SPRITES = (() => {
 
   function drawSheet(ctx, sheetName, animName, frameIdx, cx, cy, drawH, flipX = false, opts = {}) {
     const def = sheetDefs[sheetName];
-    const img = sheetImages[sheetName];
-    if (!def || !img || !img.complete || img.naturalWidth === 0) return false;
+    const baseImg = sheetImages[sheetName];
+    if (!def || !baseImg || !baseImg.complete || baseImg.naturalWidth === 0) return false;
+    const img = opts.filter ? getTintedSheet(sheetName, opts.filter) : baseImg;
 
     const anim = def.anims[animName] || def.anims.idle;
     const baseCol = anim.startCol || 0;
@@ -1001,7 +1105,6 @@ window.SPRITES = (() => {
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    if (opts.filter) ctx.filter = opts.filter;
 
     if (opts.flashWhite) {
       // Use offscreen scratch canvas so white flash applies ONLY to the sprite pixels

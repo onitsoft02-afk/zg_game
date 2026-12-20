@@ -77,6 +77,10 @@ window.SFX = (() => {
       noise(0.08, 0.08, 2400);
       tone(520, 0.08, 'sawtooth', 0.05, 190);
     },
+    batSwing() {
+      noise(0.11, 0.09, 900);
+      tone(210, 0.12, 'triangle', 0.09, 95);
+    },
     thrust() {
       noise(0.11, 0.07, 1700);
       tone(340, 0.12, 'triangle', 0.07, 130);
@@ -84,6 +88,14 @@ window.SFX = (() => {
     gunshot() {
       noise(0.11, 0.14, 1100);
       tone(220, 0.09, 'sawtooth', 0.09, 55);
+    },
+    shotgun() {
+      noise(0.22, 0.18, 650);
+      tone(150, 0.16, 'sawtooth', 0.12, 38);
+    },
+    rifleShot() {
+      noise(0.07, 0.11, 1600);
+      tone(290, 0.06, 'square', 0.07, 90);
     },
     throwRock() {
       tone(300, 0.09, 'triangle', 0.06, 520);

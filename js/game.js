@@ -36,37 +36,44 @@
   const gameoverScreen = document.getElementById('gameover-screen');
   const endingScreen = document.getElementById('ending-screen');
 
-  // Weapon & Item Metadata
+  // Weapon & Item Metadata (7 Weapons: Knife, Baseball Bat, Spear, Pistol, Shotgun, Rifle, Debris)
+  const WEAPON_ORDER = ['knife', 'bat', 'spear', 'pistol', 'shotgun', 'rifle', 'debris'];
   const WEAPON_DEFS = {
-    knife:  { id: 'knife',  key: '1', name: '칼',      sprite: 'item_knife',  dmg: 22, cd: 0.25, range: 56,  sp: 4,  desc: '빠른 근접 베기 공격' },
-    spear:  { id: 'spear',  key: '2', name: '창',      sprite: 'item_spear',  dmg: 32, cd: 0.40, range: 90,  sp: 8,  desc: '긴 사거리 관통 찌르기 + 넉백' },
-    gun:    { id: 'gun',    key: '3', name: '총',      sprite: 'item_gun',    dmg: 44, cd: 0.21, range: 470, sp: 2,  desc: '4층부터 획득! 탄약 소모 원거리 사격' },
-    debris: { id: 'debris', key: '4', name: '건물조각', sprite: 'item_debris', dmg: 26, cd: 0.40, range: 260, sp: 4,  desc: '부서진 건물 조각 투척 (좀비 기절!)' }
+    knife:   { id: 'knife',   key: '1', name: '칼',       sprite: 'item_knife',   dmg: 24, cd: 0.23, range: 54,  sp: 4,  desc: '빠른 근접 베기 공격' },
+    bat:     { id: 'bat',     key: '2', name: '야구 빠따', sprite: 'item_bat',     dmg: 38, cd: 0.44, range: 68,  sp: 9,  stun: 0.55, desc: '강력한 광역 스윙 + 큰 넉백 & 기절!' },
+    spear:   { id: 'spear',   key: '3', name: '창',       sprite: 'item_spear',   dmg: 34, cd: 0.38, range: 94,  sp: 8,  desc: '긴 사거리 관통 찌르기 + 넉백' },
+    pistol:  { id: 'pistol',  key: '4', name: '권총',     sprite: 'item_pistol',  dmg: 44, cd: 0.25, range: 470, sp: 2,  ammoCost: 1, desc: '4층 획득! 정확하고 탄약 효율 좋은 권총' },
+    shotgun: { id: 'shotgun', key: '5', name: '샷건',     sprite: 'item_shotgun', dmg: 28, cd: 0.60, range: 290, sp: 5,  ammoCost: 2, pellets: 5, desc: '4~5층 획득! 5발 산탄 광역 폭딜 (탄약 2발)' },
+    rifle:   { id: 'rifle',   key: '6', name: '돌격소총', sprite: 'item_rifle',   dmg: 34, cd: 0.12, range: 500, sp: 2,  ammoCost: 1, desc: '4~5층 획득! 초고속 연사 화력' },
+    debris:  { id: 'debris',  key: '7', name: '건물조각', sprite: 'item_debris',  dmg: 28, cd: 0.38, range: 260, sp: 4,  desc: '부서진 건물 조각 투척 (좀비 기절!)' }
   };
 
   const FOOD_DEFS = {
-    lunchbox: { id: 'lunchbox', name: '도시락',   sprite: 'item_lunchbox', hp: 55, sp: 30, desc: 'HP +55, SP +30 회복' },
-    can:      { id: 'can',      name: '통조림',   sprite: 'item_can',      hp: 35, sp: 15, desc: 'HP +35, SP +15 회복' },
-    water:    { id: 'water',    name: '생수',     sprite: 'item_water',    hp: 24, sp: 100, desc: 'HP +24, SP 완전 회복' },
-    medkit:   { id: 'medkit',   name: '구급상자', sprite: 'item_medkit',   hp: 85, sp: 40, desc: 'HP +85 대량 회복' }
+    lunchbox: { id: 'lunchbox', name: '도시락',   sprite: 'item_lunchbox', hp: 60, sp: 35, desc: 'HP +60, SP +35 회복' },
+    can:      { id: 'can',      name: '통조림',   sprite: 'item_can',      hp: 40, sp: 20, desc: 'HP +40, SP +20 회복' },
+    water:    { id: 'water',    name: '생수',     sprite: 'item_water',    hp: 28, sp: 100, desc: 'HP +28, SP 완전 회복' },
+    medkit:   { id: 'medkit',   name: '구급상자', sprite: 'item_medkit',   hp: 95, sp: 50, desc: 'HP +95 대량 회복' }
   };
 
+  // Balanced Zombie Stats (fair & responsive human vs zombie combat!)
   const ENEMY_DEFS = {
-    zombie:   { name: '좀비',      sprite: 'zombie',   sheet: 'zombie',          scale: 1.48, hp: 100, speed: 74,  dmg: 11, xp: 22, aggro: 225, size: 34, color: '#8ac96b' },
-    shambler: { name: '비틀 좀비', sprite: 'zombie',   sheet: 'zombie_shambler', scale: 1.36, hp: 110, speed: 78,  dmg: 12, xp: 24, aggro: 230, size: 34, color: '#999473' },
-    crawler:  { name: '크롤러',    sprite: 'zombie',   sheet: 'zombie_crawler',  scale: 1.18, hp: 80,  speed: 68,  dmg: 10, xp: 20, aggro: 220, size: 32, color: '#7ea872' },
-    charger:  { name: '돌진 좀비', sprite: 'infected', sheet: 'zombie_charger',  scale: 1.44, hp: 150, speed: 124, dmg: 15, xp: 34, aggro: 270, size: 34, color: '#73b868' },
-    infected: { name: '감염자',    sprite: 'infected', sheet: 'zombie',          scale: 1.48, hp: 125, speed: 116, dmg: 14, xp: 30, aggro: 265, size: 34, color: '#5eff63', filter: 'hue-rotate(28deg) saturate(1.9) brightness(1.14)' },
-    zsoldier: { name: '군인 좀비', sprite: 'zsoldier', sheet: 'zombie',          scale: 1.52, hp: 210, speed: 88,  dmg: 18, xp: 45, aggro: 260, size: 36, color: '#6b9459', filter: 'saturate(0.75) brightness(0.84) contrast(1.18)' },
-    brute:    { name: '거대 브루트', sprite: 'brute',  sheet: 'zombie_brute',    scale: 1.55, hp: 420, speed: 66,  dmg: 25, xp: 85, aggro: 290, size: 46, color: '#82bf7a' }
+    zombie:   { name: '좀비',      sprite: 'zombie',   sheet: 'zombie',          scale: 1.48, hp: 70,  speed: 72,  dmg: 10, xp: 24, aggro: 220, size: 34, color: '#8ac96b' },
+    shambler: { name: '비틀 좀비', sprite: 'zombie',   sheet: 'zombie_shambler', scale: 1.36, hp: 75,  speed: 74,  dmg: 11, xp: 26, aggro: 225, size: 34, color: '#999473' },
+    crawler:  { name: '크롤러',    sprite: 'zombie',   sheet: 'zombie_crawler',  scale: 1.18, hp: 55,  speed: 64,  dmg: 8,  xp: 22, aggro: 215, size: 32, color: '#7ea872' },
+    charger:  { name: '돌진 좀비', sprite: 'infected', sheet: 'zombie_charger',  scale: 1.44, hp: 100, speed: 112, dmg: 14, xp: 36, aggro: 260, size: 34, color: '#73b868' },
+    infected: { name: '감염자',    sprite: 'infected', sheet: 'zombie',          scale: 1.48, hp: 85,  speed: 104, dmg: 12, xp: 32, aggro: 255, size: 34, color: '#5eff63', filter: 'hue-rotate(28deg) saturate(1.9) brightness(1.14)' },
+    zsoldier: { name: '군인 좀비', sprite: 'zsoldier', sheet: 'zombie',          scale: 1.52, hp: 135, speed: 84,  dmg: 15, xp: 48, aggro: 255, size: 36, color: '#6b9459', filter: 'saturate(0.75) brightness(0.84) contrast(1.18)' },
+    brute:    { name: '거대 브루트', sprite: 'brute',  sheet: 'zombie_brute',    scale: 1.55, hp: 240, speed: 64,  dmg: 20, xp: 90, aggro: 280, size: 46, color: '#82bf7a' }
   };
 
   const SOLID_TILES = new Set(['#', 'T', 'K', 'B', 'D', 'R', '_']);
-  const BULLET_BLOCK_TILES = new Set(['#', 'K', 'R', '_']); // Bullets fly over tables, beds, low concrete slabs!
+  const BULLET_BLOCK_TILES = new Set(['#', 'K', 'R', '_']); // Bullets fly over tables, beds, low concrete slabs
+  const WALL_BLOCK_TILES = new Set(['#', '_']);            // Strict solid walls (blocks ALL contact & melee!)
+  const MELEE_BLOCK_TILES = new Set(['#', 'K', 'R', '_']); // Solid walls, tall shop shelves, thick rubble block melee swings!
 
   // Pre-rendered UI icon data URLs
   const ICON_URLS = {};
-  ['item_knife', 'item_spear', 'item_gun', 'item_debris', 'item_lunchbox', 'item_can', 'item_water', 'item_medkit', 'item_ammo']
+  ['item_knife', 'item_bat', 'item_spear', 'item_pistol', 'item_shotgun', 'item_rifle', 'item_gun', 'item_debris', 'item_lunchbox', 'item_can', 'item_water', 'item_medkit', 'item_ammo']
     .forEach(k => { ICON_URLS[k] = SPRITES.toDataURL(k, 32); });
 
   // Intro Story Slides
@@ -190,8 +197,8 @@
   }
 
   function hasLineOfSight(ax, ay, bx, by, blockSet = BULLET_BLOCK_TILES) {
-    const steps = Math.max(4, Math.ceil(dist(ax, ay, bx, by) / 14));
-    for (let i = 1; i < steps; i++) {
+    const steps = Math.max(4, Math.ceil(dist(ax, ay, bx, by) / 8));
+    for (let i = 1; i <= steps; i++) {
       const px = ax + ((bx - ax) * i) / steps;
       const py = ay + ((by - ay) * i) / steps;
       if (blockSet.has(tileAt(Math.floor(px / T), Math.floor(py / T)))) return false;
@@ -243,8 +250,8 @@
     return {
       x: 100,
       y: 100,
-      hp: 100,
-      maxHp: 100,
+      hp: 120,
+      maxHp: 120,
       sp: 100,
       maxSp: 100,
       level: 1,
@@ -256,9 +263,12 @@
       ammo: 0,
       weapons: {
         knife: true,
+        bat: false,
         spear: false,
-        gun: false,
-        debris: 2 // Start with 2 debris stones so player can test throwing too
+        pistol: false,
+        shotgun: false,
+        rifle: false,
+        debris: 2
       },
       equipped: 'knife',
       foods: {
@@ -304,6 +314,7 @@
   }
 
   function giveItem(type, amount = 1) {
+    if (type === 'gun') type = 'pistol';
     if (type === 'knife') {
       if (!player.weapons.knife) {
         player.weapons.knife = true;
@@ -314,31 +325,66 @@
       }
       return;
     }
+    if (type === 'bat') {
+      if (!player.weapons.bat) {
+        player.weapons.bat = true;
+        player.equipped = 'bat';
+        showToast('⚾ [야구 빠따] 획득! 강한 넉백 + 기절 ([2]번 키)', 'gold');
+      } else {
+        player.baseAtk += 3;
+        showToast('⚾ 강화된 [야구 빠따] 획득! (공격력 +3)', 'gold');
+      }
+      return;
+    }
     if (type === 'spear') {
       if (!player.weapons.spear) {
         player.weapons.spear = true;
         player.equipped = 'spear';
-        showToast('🔱 [창] 획득! 긴 사거리 관통 공격 ([2]번 키)', 'gold');
+        showToast('🔱 [창] 획득! 긴 사거리 관통 공격 ([3]번 키)', 'gold');
       } else {
         player.baseAtk += 3;
         showToast('🔱 강화된 [창] 획득! (공격력 +3)', 'gold');
       }
       return;
     }
-    if (type === 'gun') {
-      if (!player.weapons.gun) {
-        player.weapons.gun = true;
-        player.equipped = 'gun';
-        player.ammo += 15;
-        showToast('🔫 [총] 획득! +탄약 15발 ([3]번 키 · 마우스 조준 사격)', 'gold');
+    if (type === 'pistol') {
+      if (!player.weapons.pistol) {
+        player.weapons.pistol = true;
+        player.equipped = 'pistol';
+        player.ammo += 18;
+        showToast('🔫 [권총] 획득! +탄약 18발 ([4]번 키)', 'gold');
       } else {
-        player.ammo += 15;
-        showToast('🔫 예비 총기 분해 — 탄약 +15발 획득!', 'gold');
+        player.ammo += 16;
+        showToast('🔫 예비 권총 회수 — 탄약 +16발 획득!', 'gold');
+      }
+      return;
+    }
+    if (type === 'shotgun') {
+      if (!player.weapons.shotgun) {
+        player.weapons.shotgun = true;
+        player.equipped = 'shotgun';
+        player.ammo += 16;
+        showToast('💥 [샷건] 획득! 5발 산탄 광역 폭딜 +탄약 16발 ([5]번 키)', 'gold');
+      } else {
+        player.ammo += 16;
+        showToast('💥 예비 샷건 회수 — 탄약 +16발 획득!', 'gold');
+      }
+      return;
+    }
+    if (type === 'rifle') {
+      if (!player.weapons.rifle) {
+        player.weapons.rifle = true;
+        player.equipped = 'rifle';
+        player.ammo += 30;
+        showToast('🔥 [돌격소총] 획득! 고속 연사 화력 +탄약 30발 ([6]번 키)', 'gold');
+      } else {
+        player.ammo += 25;
+        showToast('🔥 예비 소총 회수 — 탄약 +25발 획득!', 'gold');
       }
       return;
     }
     if (type === 'ammo') {
-      const add = amount > 1 ? amount : 14;
+      const add = amount > 1 ? amount : 16;
       player.ammo += add;
       showToast(`📦 탄약 +${add}발 획득 (총 ${player.ammo}발)`);
       return;
@@ -346,7 +392,7 @@
     if (type === 'debris') {
       const add = amount > 0 ? amount : 2;
       player.weapons.debris += add;
-      showToast(`🪨 [건물조각] x${add} 획득 ([4]번 키로 투척 기절!)`);
+      showToast(`🪨 [건물조각] x${add} 획득 ([7]번 키로 투척 기절!)`);
       return;
     }
     if (FOOD_DEFS[type]) {
@@ -498,8 +544,8 @@
           name: n.name,
           ally: !!n.ally,
           followable: !!n.followable,
-          hp: 95,
-          maxHp: 95,
+          hp: 135,
+          maxHp: 135,
           invuln: 0,
           hurtFlash: 0,
           panicTimer: 0,
@@ -639,36 +685,72 @@
     const wDef = WEAPON_DEFS[wId];
     if (!wDef) return;
 
-    if (wId === 'gun') {
-      if (!player.weapons.gun) return;
-      if (player.ammo <= 0) {
-        showToast('탄약이 부족합니다! [1]칼 또는 [2]창으로 싸우세요.', 'warn');
+    // Firearms: Pistol, Shotgun, Assault Rifle
+    if (wId === 'pistol' || wId === 'shotgun' || wId === 'rifle') {
+      if (!player.weapons[wId]) return;
+      const cost = wDef.ammoCost || 1;
+      if (player.ammo < cost) {
+        showToast(`탄약이 부족합니다! (필요: ${cost}발) 근접 무기로 싸우세요.`, 'warn');
         SFX.talk();
         player.attackCd = 0.25;
         return;
       }
-      player.ammo--;
+      player.ammo -= cost;
       player.attackCd = wDef.cd;
-      player.attackAnim = 0.24;
+      player.attackAnim = wId === 'rifle' ? 0.14 : 0.24;
       player.attackAnimKind = 'shoot';
       const ang = player.aimAngle;
-      const speed = 640;
-      const dmg = wDef.dmg + player.baseAtk;
-      projectiles.push({
-        from: 'player',
-        kind: 'bullet',
-        x: player.x + Math.cos(ang) * 18,
-        y: player.y + Math.sin(ang) * 18,
-        vx: Math.cos(ang) * speed,
-        vy: Math.sin(ang) * speed,
-        dmg,
-        life: 0.9,
-        color: '#ffe875',
-        radius: 4
-      });
-      camera.shake = Math.max(camera.shake, 4.5);
-      SFX.gunshot();
-      spawnParticles(player.x + Math.cos(ang) * 20, player.y + Math.sin(ang) * 20, '#ffcf54', 5, 130, 3);
+
+      // Anti-wall-exploit: check muzzle isn't poking through a solid wall!
+      const spawnX = player.x + Math.cos(ang) * 16;
+      const spawnY = player.y + Math.sin(ang) * 16;
+      const muzzleClear = hasLineOfSight(player.x, player.y, spawnX, spawnY, BULLET_BLOCK_TILES);
+
+      if (wId === 'shotgun') {
+        SFX.shotgun();
+        camera.shake = Math.max(camera.shake, 7.5);
+        spawnParticles(player.x + Math.cos(ang) * 16, player.y + Math.sin(ang) * 16, '#ffcf54', 9, 160, 4);
+        if (muzzleClear) {
+          const pellets = wDef.pellets || 5;
+          const dmg = wDef.dmg + Math.floor(player.baseAtk * 0.65);
+          for (let i = 0; i < pellets; i++) {
+            const spread = ((i / (pellets - 1)) - 0.5) * 0.42 + (Math.random() - 0.5) * 0.05;
+            const a = ang + spread;
+            projectiles.push({
+              from: 'player', kind: 'bullet',
+              x: spawnX, y: spawnY,
+              vx: Math.cos(a) * 610, vy: Math.sin(a) * 610,
+              dmg, knock: 210, life: 0.48, color: '#ffae42', radius: 3.5
+            });
+          }
+        }
+      } else if (wId === 'rifle') {
+        SFX.rifleShot();
+        camera.shake = Math.max(camera.shake, 3.2);
+        spawnParticles(player.x + Math.cos(ang) * 16, player.y + Math.sin(ang) * 16, '#ffe875', 4, 130, 3);
+        if (muzzleClear) {
+          const a = ang + (Math.random() - 0.5) * 0.07;
+          projectiles.push({
+            from: 'player', kind: 'bullet',
+            x: spawnX, y: spawnY,
+            vx: Math.cos(a) * 700, vy: Math.sin(a) * 700,
+            dmg: wDef.dmg + player.baseAtk, knock: 120, life: 0.85, color: '#7df2ff', radius: 3.5
+          });
+        }
+      } else {
+        // Pistol
+        SFX.gunshot();
+        camera.shake = Math.max(camera.shake, 4.5);
+        spawnParticles(player.x + Math.cos(ang) * 16, player.y + Math.sin(ang) * 16, '#ffcf54', 5, 130, 3);
+        if (muzzleClear) {
+          projectiles.push({
+            from: 'player', kind: 'bullet',
+            x: spawnX, y: spawnY,
+            vx: Math.cos(ang) * 650, vy: Math.sin(ang) * 650,
+            dmg: wDef.dmg + player.baseAtk, knock: 155, life: 0.9, color: '#ffe875', radius: 4
+          });
+        }
+      }
       renderHotbar();
       return;
     }
@@ -684,29 +766,33 @@
       player.attackAnim = 0.26;
       player.attackAnimKind = 'melee';
       const ang = player.aimAngle;
-      const speed = 410;
-      projectiles.push({
-        from: 'player',
-        kind: 'debris',
-        x: player.x + Math.cos(ang) * 16,
-        y: player.y + Math.sin(ang) * 16,
-        vx: Math.cos(ang) * speed,
-        vy: Math.sin(ang) * speed,
-        dmg: wDef.dmg + player.baseAtk,
-        stun: 1.4,
-        life: 0.72,
-        color: '#a3aebf',
-        radius: 7
-      });
+      const spawnX = player.x + Math.cos(ang) * 14;
+      const spawnY = player.y + Math.sin(ang) * 14;
       SFX.throwRock();
+      if (hasLineOfSight(player.x, player.y, spawnX, spawnY, BULLET_BLOCK_TILES)) {
+        projectiles.push({
+          from: 'player',
+          kind: 'debris',
+          x: spawnX,
+          y: spawnY,
+          vx: Math.cos(ang) * 410,
+          vy: Math.sin(ang) * 410,
+          dmg: wDef.dmg + player.baseAtk,
+          stun: 1.5,
+          life: 0.72,
+          color: '#a3aebf',
+          radius: 7
+        });
+      }
       renderHotbar();
       return;
     }
 
-    // Melee: Knife or Spear
+    // Melee: Knife, Baseball Bat, or Spear
     const isSpear = wId === 'spear';
+    const isBat = wId === 'bat';
     player.attackCd = wDef.cd;
-    player.attackAnim = isSpear ? 0.28 : 0.22;
+    player.attackAnim = isBat ? 0.30 : isSpear ? 0.28 : 0.22;
     player.attackAnimKind = 'melee';
     player.sp = Math.max(0, player.sp - wDef.sp);
     const ang = player.aimAngle;
@@ -718,14 +804,22 @@
       ang,
       range: wDef.range,
       kind: wId,
-      life: isSpear ? 0.16 : 0.14,
-      maxLife: isSpear ? 0.16 : 0.14
+      life: isBat ? 0.20 : isSpear ? 0.16 : 0.14,
+      maxLife: isBat ? 0.20 : isSpear ? 0.16 : 0.14
     });
 
-    if (isSpear) SFX.thrust();
-    else SFX.slash();
+    if (isBat) {
+      SFX.batSwing();
+      camera.shake = Math.max(camera.shake, 4.0);
+    } else if (isSpear) {
+      SFX.thrust();
+    } else {
+      SFX.slash();
+    }
 
-    const cone = isSpear ? 0.42 : 1.15; // Spear = narrow long thrust; Knife = wide slash
+    const cone = isSpear ? 0.42 : isBat ? 1.32 : 1.15;
+    const knockForce = isBat ? 310 : isSpear ? 250 : 155;
+    const stunDur = isBat ? (wDef.stun || 0.55) : 0;
     const hitTargets = [...enemies];
     if (boss && boss.hp > 0) hitTargets.push(boss);
 
@@ -738,7 +832,9 @@
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       if (Math.abs(diff) <= cone) {
-        damageTarget(target, dmg, Math.cos(ang) * (isSpear ? 240 : 140), Math.sin(ang) * (isSpear ? 240 : 140), 0);
+        // ANTI-WALL-EXPLOIT: Solid walls / tall shelves / thick rubble BLOCK melee hits!
+        if (!hasLineOfSight(player.x, player.y, target.x, target.y, MELEE_BLOCK_TILES)) continue;
+        damageTarget(target, dmg, Math.cos(ang) * knockForce, Math.sin(ang) * knockForce, stunDur);
       }
     }
   }
@@ -819,7 +915,7 @@
   function hurtPlayer(dmg, fromX, fromY) {
     if (player.invuln > 0 || player.dashTimer > 0) return;
     player.hp = Math.max(0, player.hp - dmg);
-    player.invuln = 0.65;
+    player.invuln = 0.78;
     player.hurtFlash = 0.22;
     camera.shake = Math.max(camera.shake, 7);
     SFX.playerHurt();
@@ -843,7 +939,7 @@
   function hurtCivilian(civ, dmg, fromX, fromY, isCompanion) {
     if (civ.invuln > 0 || civ.hp <= 0) return;
     civ.hp = Math.max(0, civ.hp - dmg);
-    civ.invuln = 0.85;
+    civ.invuln = 1.15;
     civ.hurtFlash = 0.26;
     civ.panicTimer = 2.4;
     SFX.playerHurt();
@@ -1024,8 +1120,8 @@
               name: n.name,
               x: n.x,
               y: n.y,
-              hp: n.hp || 95,
-              maxHp: n.maxHp || 95,
+              hp: n.hp || 135,
+              maxHp: n.maxHp || 135,
               invuln: 0.5,
               hurtFlash: 0,
               panicTimer: 0,
@@ -1123,7 +1219,7 @@
         player.walkAnim += dt * 10;
       }
       // Regen stamina
-      player.sp = Math.min(player.maxSp, player.sp + 26 * dt);
+      player.sp = Math.min(player.maxSp, player.sp + 32 * dt);
     }
 
     // Aim angle toward mouse in world coords
@@ -1155,7 +1251,7 @@
       const p = acidPools[i];
       p.life -= dt;
       if (dist(player.x, player.y, p.x, p.y) < p.radius) {
-        hurtPlayer(9, p.x, p.y);
+        hurtPlayer(7, p.x, p.y);
       }
       if (p.life <= 0) acidPools.splice(i, 1);
     }
@@ -1203,7 +1299,7 @@
       if (nearest) {
         n.facingX = nearest.x >= n.x ? 1 : -1;
         if (n.shootCd <= 0) {
-          n.shootCd = 0.52 + Math.random() * 0.22;
+          n.shootCd = 0.44 + Math.random() * 0.18;
           n.shootAnim = 0.28;
           const ang = Math.atan2(nearest.y - n.y, nearest.x - n.x);
           projectiles.push({
@@ -1211,9 +1307,9 @@
             kind: 'bullet',
             x: n.x + Math.cos(ang) * 16,
             y: n.y + Math.sin(ang) * 16,
-            vx: Math.cos(ang) * 560,
-            vy: Math.sin(ang) * 560,
-            dmg: 22,
+            vx: Math.cos(ang) * 580,
+            vy: Math.sin(ang) * 580,
+            dmg: 30,
             life: 0.75,
             color: '#82f0ff',
             radius: 3.5
@@ -1305,24 +1401,24 @@
         if (nearest) {
           comp.facingX = nearest.x >= comp.x ? 1 : -1;
           const ang = Math.atan2(nearest.y - comp.y, nearest.x - comp.x);
-          if (bestD < 52 && comp.type !== 'civ3') {
+          if (bestD < 52 && comp.type !== 'civ3' && hasLineOfSight(comp.x, comp.y, nearest.x, nearest.y, MELEE_BLOCK_TILES)) {
             // Melee weapon swing (Bat / Wrench / Crowbar!)
-            comp.throwCd = 1.45;
+            comp.throwCd = 1.25;
             comp.attackAnim = 0.36;
-            damageTarget(nearest, 14, Math.cos(ang) * 180, Math.sin(ang) * 180, 0.35);
+            damageTarget(nearest, 22, Math.cos(ang) * 210, Math.sin(ang) * 210, 0.45);
             SFX.slash();
           } else {
-            comp.throwCd = 3.0 + Math.random() * 1.2;
+            comp.throwCd = 2.6 + Math.random() * 1.0;
             comp.attackAnim = 0.34;
             projectiles.push({
               from: 'ally',
               kind: 'debris',
               x: comp.x + Math.cos(ang) * 14,
               y: comp.y + Math.sin(ang) * 14,
-              vx: Math.cos(ang) * 360,
-              vy: Math.sin(ang) * 360,
-              dmg: 11,
-              stun: 0.45,
+              vx: Math.cos(ang) * 370,
+              vy: Math.sin(ang) * 370,
+              dmg: 18,
+              stun: 0.55,
               life: 0.55,
               color: '#b0bac9',
               radius: 5
@@ -1417,9 +1513,9 @@
           moveWithSlide(e, Math.cos(perp) * e.speed * dt, Math.sin(perp) * e.speed * dt, 11, 11);
         }
 
-        // Contact attack (trigger 8-frame lunging attack animation!)
-        if (targetDist < 32 && e.attackCd <= 0) {
-          e.attackCd = 0.88;
+        // Contact attack (blocked by solid walls!)
+        if (targetDist < 32 && e.attackCd <= 0 && hasLineOfSight(e.x, e.y, targetObj.x, targetObj.y, WALL_BLOCK_TILES)) {
+          e.attackCd = 0.92;
           e.lungeTimer = 0.48;
           if (targetKind === 'player') {
             hurtPlayer(e.dmg, e.x, e.y);
@@ -1522,7 +1618,7 @@
                 y: boss.y,
                 vx: Math.cos(a) * 260,
                 vy: Math.sin(a) * 260,
-                dmg: 16,
+                dmg: 13,
                 life: 1.35,
                 color: '#6bff54',
                 radius: 7
@@ -1579,7 +1675,8 @@
           for (const e of enemies) {
             if (e.hp > 0 && dist(p.x, p.y, e.x, e.y) < e.size * 0.45 + p.radius) {
               const ang = Math.atan2(p.vy, p.vx);
-              damageTarget(e, p.dmg, Math.cos(ang) * 140, Math.sin(ang) * 140, p.stun || 0);
+              const kf = p.knock || 140;
+              damageTarget(e, p.dmg, Math.cos(ang) * kf, Math.sin(ang) * kf, p.stun || 0);
               remove = true;
               break;
             }
@@ -1837,8 +1934,12 @@
       const bobY = Math.sin(it.bob) * 3;
       const spriteMap = {
         knife: 'item_knife',
+        bat: 'item_bat',
         spear: 'item_spear',
-        gun: 'item_gun',
+        pistol: 'item_pistol',
+        shotgun: 'item_shotgun',
+        rifle: 'item_rifle',
+        gun: 'item_pistol',
         ammo: 'item_ammo',
         debris: 'item_debris',
         lunchbox: 'item_lunchbox',
@@ -1847,8 +1948,9 @@
         medkit: 'item_medkit'
       };
       // Ground ring
-      ctx.fillStyle = (it.type === 'gun' || it.type === 'spear' || it.type === 'knife')
-        ? 'rgba(255, 216, 89, 0.3)'
+      const isWeapon = ['knife', 'bat', 'spear', 'pistol', 'shotgun', 'rifle', 'gun'].includes(it.type);
+      ctx.fillStyle = isWeapon
+        ? 'rgba(255, 216, 89, 0.34)'
         : 'rgba(110, 235, 160, 0.25)';
       ctx.beginPath();
       ctx.arc(it.x, it.y + 6, 13, 0, Math.PI * 2);
@@ -2099,6 +2201,18 @@
         ctx.beginPath();
         ctx.arc(0, 0, s.range * 0.9, -0.8, 0.8);
         ctx.stroke();
+      } else if (s.kind === 'bat') {
+        // Heavy wide baseball bat impact arc!
+        ctx.strokeStyle = `rgba(255, 214, 130, ${t})`;
+        ctx.lineWidth = 11 * t;
+        ctx.beginPath();
+        ctx.arc(0, 0, s.range * 0.82, -1.18, 1.18);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${t * 0.85})`;
+        ctx.lineWidth = 4 * t;
+        ctx.beginPath();
+        ctx.arc(0, 0, s.range * 0.94, -1.05, 1.05);
+        ctx.stroke();
       } else if (s.kind === 'spear') {
         // Long thrust beam
         ctx.fillStyle = `rgba(220, 245, 255, ${t * 0.9})`;
@@ -2289,7 +2403,8 @@
       return;
     }
     if (!player.weapons[id]) {
-      showToast(id === 'gun' ? '[총]은 4층 군인 방어선부터 얻을 수 있습니다!' : `[${WEAPON_DEFS[id].name}]을(를) 아직 얻지 못했습니다!`, 'warn');
+      const isGun = (id === 'pistol' || id === 'shotgun' || id === 'rifle');
+      showToast(isGun ? `[${WEAPON_DEFS[id].name}]은(는) 4층 군인 방어선부터 얻을 수 있습니다!` : `[${WEAPON_DEFS[id].name}]을(를) 아직 얻지 못했습니다!`, 'warn');
       return;
     }
     player.equipped = id;
@@ -2300,14 +2415,15 @@
   function renderInventoryModal() {
     const wList = document.getElementById('inv-weapons');
     wList.innerHTML = '';
-    ['knife', 'spear', 'gun', 'debris'].forEach(id => {
+    WEAPON_ORDER.forEach(id => {
       const def = WEAPON_DEFS[id];
       const has = id === 'debris' ? player.weapons.debris > 0 : !!player.weapons[id];
+      const isGun = (id === 'pistol' || id === 'shotgun' || id === 'rifle');
       const el = document.createElement('div');
       el.className = 'inv-item' + (has ? ' usable' : '');
       const statusText = id === 'debris'
         ? `${player.weapons.debris}개`
-        : id === 'gun' && has
+        : isGun && has
           ? (player.equipped === id ? `장착 중 (탄약 ${player.ammo})` : `탄약 ${player.ammo} (장착)`)
           : has ? (player.equipped === id ? '장착 중' : '클릭 장착') : '미획득';
       el.innerHTML = `
@@ -2491,8 +2607,8 @@
     const rescued = player.companions.length;
     const infectedCount = player.infectedCivilians || 0;
     document.getElementById('ending-text').textContent = rescued > 0
-      ? `300마리의 좀비가 들끓는 5층 약물 테러 빌딩에서 ${rescued}명의 민간인 생존자와 함께 옥상 헬기에 탑승했습니다!${infectedCount > 0 ? ` (안타깝게도 ${infectedCount}명의 민간인이 감염되었습니다.)` : ' 단 한 명의 희생도 없이 완벽히 구출했습니다!'}`
-      : '300마리의 좀비가 들끓는 5층 약물 테러 빌딩에서 끝내 살아남아 옥상 헬기에 탑승했습니다! 저 아래 붕괴된 빌딩을 뒤로한 채, 구조 헬기가 새벽 하늘로 힘차게 날아오릅니다!';
+      ? `좀비 떼가 들끓는 5층 약물 테러 빌딩에서 ${rescued}명의 민간인 생존자와 함께 옥상 헬기에 탑승했습니다!${infectedCount > 0 ? ` (안타깝게도 ${infectedCount}명의 민간인이 감염되었습니다.)` : ' 단 한 명의 희생도 없이 완벽히 구출했습니다!'}`
+      : '좀비 떼가 들끓는 5층 약물 테러 빌딩에서 끝내 살아남아 옥상 헬기에 탑승했습니다! 저 아래 붕괴된 빌딩을 뒤로한 채, 구조 헬기가 새벽 하늘로 힘차게 날아오릅니다!';
     document.getElementById('ending-stats').innerHTML = `
       <div class="stat-card"><span class="s-val">${mins}:${secs}</span><span class="s-lbl">탈출 시간</span></div>
       <div class="stat-card"><span class="s-val">LV.${player.level}</span><span class="s-lbl">최종 레벨</span></div>
@@ -2641,9 +2757,12 @@
     if (state !== 'PLAYING') return;
 
     if (e.code === 'Digit1') equipWeapon('knife');
-    if (e.code === 'Digit2') equipWeapon('spear');
-    if (e.code === 'Digit3') equipWeapon('gun');
-    if (e.code === 'Digit4') equipWeapon('debris');
+    if (e.code === 'Digit2') equipWeapon('bat');
+    if (e.code === 'Digit3') equipWeapon('spear');
+    if (e.code === 'Digit4') equipWeapon('pistol');
+    if (e.code === 'Digit5') equipWeapon('shotgun');
+    if (e.code === 'Digit6') equipWeapon('rifle');
+    if (e.code === 'Digit7') equipWeapon('debris');
     if (e.code === 'KeyQ' || e.code === 'KeyH') consumeFood();
     if (e.code === 'KeyE') triggerInteraction();
 
@@ -2773,9 +2892,12 @@
       introScreen.classList.add('hidden');
       if (!player) player = createFreshPlayer();
       if (idx >= 3) {
+        player.weapons.bat = true;
         player.weapons.spear = true;
-        player.weapons.gun = true;
-        player.ammo = Math.max(player.ammo, 30);
+        player.weapons.pistol = true;
+        player.weapons.shotgun = true;
+        player.weapons.rifle = true;
+        player.ammo = Math.max(player.ammo, 60);
       }
       showGameHud();
       loadFloor(idx, false);
